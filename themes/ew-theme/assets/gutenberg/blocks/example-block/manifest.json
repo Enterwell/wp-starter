@@ -3,6 +3,9 @@
   "category": "ew-starter",
   "title": "Example block",
   "hasInnerBlocks": true,
+  "template": [
+    ["core/paragraph", {"placeholder": "This ExampleBlock paragraph..."}]
+  ],
   "keywords": [],
   "styles": [],
   "description": "Example block for base development",

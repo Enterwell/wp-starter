@@ -1,3 +1,6 @@
+@use "sass:color";
+@use "tools" as *;
+
 // File for defining common button styles
 
 .c-button {
@@ -9,7 +12,7 @@
   transition: background-color 150ms ease-out, transform 150ms ease-out;
 
   &:hover, &:focus {
-    background-color: lighten($color-black, 20%);
+    background-color: color.adjust($color-black, $lightness: 20%);
   }
 
   &:active {
@@ -17,6 +20,6 @@
   }
 
   &:disabled {
-    background-color: lighten($color-black, 80%);
+    background-color: color.adjust($color-black, $lightness: 80%);
   }
 }

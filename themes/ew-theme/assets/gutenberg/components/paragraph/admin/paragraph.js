@@ -23,7 +23,6 @@ const Paragraph = ({prefix, attributes, setAttributes, className}) => {
 			onChange={text => setAttributes({paragraphText: text})}
 			className={clsx(styles.paragraphComponent, className)}
 			placeholder='Write text here...'
-			multiline={true}
 			allowedFormats={
 				[
 					'core/bold',

@@ -1,15 +1,16 @@
 # Ignore IDE related files
-.vscode
-.idea
+**/.vscode
+**/.idea
 .git
 .github
+.devcontainer
+.init
 
 # Ignore private files
-*.log
-.htaccess
-.svn
-.env
-*.sh
+**/*.log
+**/.htaccess
+**/.svn
+**/.env
 
 # Ignore some other files
 azure-pipelines.yml
@@ -23,12 +24,13 @@ uploads
 plugins/ewplugin/vendor
 plugins/ewplugin/tests/tmp
 plugins/ewplugin/test-*.xml
+plugins/ewplugin/.phpunit.result.cache
 plugins/ewplugin/.editorconfig
 plugins/ewplugin/.phpcs.xml.dist
 plugins/ewplugin/phpunit.xml.dist
 
 # Theme files
-node_modules
+**/node_modules
 themes/ew-theme/assets/dist/*
 themes/ew-theme/vendor
 themes/ew-theme/.editorconfig

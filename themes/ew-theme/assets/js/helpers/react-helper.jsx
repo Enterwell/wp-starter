@@ -1,8 +1,12 @@
 // Imports
-import React from 'react';
-import {AppContainer} from 'react-hot-loader';
-import {render} from 'react-dom';
-import {Provider} from 'mobx-react';
+import {createContext} from 'react';
+import {createRoot} from 'react-dom/client';
+
+/**
+ * Context with all the stores given to renderComponent.
+ * Read it in components with useContext(StoreContext).
+ */
+export const StoreContext = createContext({});
 
 /**
  * React helper class.
@@ -13,19 +17,14 @@ class ReactHelper {
      *
      * @param {*} component Root react component
      * @param {*} root Element in which React will render
-     * @param {object} rootStoreObj Object that will be exploded as props to Mobx Provider
+     * @param {object} rootStoreObj Object with stores, available through StoreContext
      */
   renderComponent(component, root, rootStoreObj = {}) {
     // Renders the react
-    render(
-      <AppContainer>
-        <Provider {...rootStoreObj}>
-          <React.Fragment>
-            {component}
-          </React.Fragment>
-        </Provider>
-      </AppContainer>,
-      root
+    createRoot(root).render(
+      <StoreContext value={rootStoreObj}>
+        {component}
+      </StoreContext>
     );
   }
 }

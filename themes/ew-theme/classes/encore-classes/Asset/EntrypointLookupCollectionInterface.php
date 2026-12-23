@@ -17,5 +17,5 @@ interface EntrypointLookupCollectionInterface
 	 * @param string|null $buildName
 	 * @return EntrypointLookupInterface
 	 */
-    public function getEntrypointLookup(string $buildName = null): EntrypointLookupInterface;
+    public function getEntrypointLookup(?string $buildName = null): EntrypointLookupInterface;
 }

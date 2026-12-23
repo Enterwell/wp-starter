@@ -1,5 +1,5 @@
 // Import all gutenberg public component styles
 
-@import "image/public/image.scss";
-@import "container/public/container.scss";
-@import "paragraph/public/paragraph.scss";
+@use "image/public/image.scss";
+@use "container/public/container.scss";
+@use "paragraph/public/paragraph.scss";

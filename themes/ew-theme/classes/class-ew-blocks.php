@@ -20,6 +20,9 @@ class Ew_Blocks {
 		// Add block editor assets after WP scripts in admin footer
 		add_action('admin_print_footer_scripts', [static::class, 'add_block_editor_assets'], 99);
 
+		// Add block editor styles
+		add_action( 'enqueue_block_assets', [ static::class, 'add_block_editor_styles' ] );
+
 		// Register dynamic blocks
 		add_action( 'init', [ static::class, 'load_blocks' ] );
 
@@ -95,6 +98,7 @@ class Ew_Blocks {
 			register_block_type(
 				$block_attributes['blockFullName']['default'],
 				[
+					'api_version'     => 3,
 					'attributes'      => array_merge($block_attributes, $block_component_attributes),
 					'render_callback' => [ static::class, 'render_block' ]
 				]
@@ -285,14 +289,30 @@ class Ew_Blocks {
 
 		// Gutenberg format types
 		echo $ew_twig->entry_renderer->renderWebpackScriptTags('gutenberg_admin_format_types');
-		echo $ew_twig->entry_renderer->renderWebpackLinkTags('gutenberg_admin_format_types');
 
 		// Gutenberg components
 		echo $ew_twig->entry_renderer->renderWebpackScriptTags('gutenberg_admin_components');
-		echo $ew_twig->entry_renderer->renderWebpackLinkTags('gutenberg_admin_components');
 
 		// Gutenberg blocks
 		echo $ew_twig->entry_renderer->renderWebpackScriptTags('gutenberg_admin_blocks');
-		echo $ew_twig->entry_renderer->renderWebpackLinkTags('gutenberg_admin_blocks');
+	}
+
+	/**
+	 * Adds styles used in the block editor.
+	 *
+	 * The editor content is rendered in an iframe, and only styles enqueued on
+	 * the enqueue_block_assets hook are loaded in it.
+	 */
+	public static function add_block_editor_styles() {
+		if ( ! is_admin() ) return;
+
+		$entrypoints = new EntrypointLookup( THEME_DIR . '/assets/dist/entrypoints.json', false );
+		$entries     = [ 'editor_styles', 'gutenberg_admin_format_types', 'gutenberg_admin_components', 'gutenberg_admin_blocks' ];
+
+		foreach ( $entries as $entry ) {
+			foreach ( $entrypoints->getCssFiles( $entry ) as $index => $file ) {
+				wp_enqueue_style( "$entry-$index", $file, [], null );
+			}
+		}
 	}
 }

@@ -1,5 +1,4 @@
-@import "../../../../styles/common/variables";
-@import "../../../../styles/components/container";
+@use "../../../../styles/components/container" as *;
 
 // Container editor partial
 .containerComponent {

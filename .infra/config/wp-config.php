@@ -94,7 +94,8 @@ define( 'WP_ENVIRONMENT_TYPE', getenv( 'WP_ENVIRONMENT_TYPE' ) ?: 'development' 
 define( 'WP_DEBUG_DISPLAY', filter_var( getenv( 'WP_DEBUG_DISPLAY' ), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) ?? false );
 define( 'WP_DEBUG_LOG', filter_var( getenv( 'WP_DEBUG_LOG' ), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) ?? false );
 
-define( 'DISALLOW_FILE_EDIT', filter_var( getenv( 'EW_DISALLOW_FILE_EDIT' ), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) ?? true );
+// Security and cache plugins add some of these constants to the top of this file, so they may already be defined
+defined( 'DISALLOW_FILE_EDIT' ) || define( 'DISALLOW_FILE_EDIT', filter_var( getenv( 'EW_DISALLOW_FILE_EDIT' ), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) ?? true );
 define( 'DISALLOW_FILE_MODS', filter_var( getenv( 'EW_DISALLOW_FILE_MODS' ), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) ?? true );
 define( 'AUTOMATIC_UPDATER_DISABLED', filter_var( getenv( 'EW_AUTOMATIC_UPDATER_DISABLED' ), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) ?? true );
 define( 'WP_AUTO_UPDATE_CORE', filter_var( getenv( 'WP_AUTO_UPDATE_CORE' ), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) ?? false );
@@ -104,11 +105,21 @@ define( 'WP_MAX_MEMORY_LIMIT', getenv( 'WP_MAX_MEMORY_LIMIT' ) ?: '256M' );
 
 define( 'FS_METHOD', getenv( 'EW_FS_METHOD' ) ?: 'ftpext' );
 
-define( 'WP_CACHE', filter_var( getenv( 'WP_CACHE' ), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) ?? false );
+defined( 'WP_CACHE' ) || define( 'WP_CACHE', filter_var( getenv( 'WP_CACHE' ), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) ?? false );
 
-define( 'FORCE_SSL_ADMIN', filter_var( getenv( 'EW_FORCE_SSL_ADMIN' ), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) ?? true );
+defined( 'FORCE_SSL_ADMIN' ) || define( 'FORCE_SSL_ADMIN', filter_var( getenv( 'EW_FORCE_SSL_ADMIN' ), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) ?? true );
 if ( isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) && str_contains( $_SERVER['HTTP_X_FORWARDED_PROTO'], 'https' ) ) {
 	$_SERVER['HTTPS'] = 'on';
+}
+
+// Better WP Security 10.0.10 isn't ready for PHP 8.4 and newer and loads its translations too early, so it reports
+// deprecations and notices on every request. This hides only those. Remove it when the plugin fixes them.
+if ( WP_DEBUG ) {
+	set_error_handler(
+		fn( $type, $message, $file ) => str_contains( $file, '/plugins/better-wp-security/' )
+			|| str_contains( $message, '<code>better-wp-security</code> domain was triggered too early' ),
+		E_DEPRECATED | E_USER_NOTICE
+	);
 }
 
 /* That's all, stop editing! Happy publishing. */

@@ -1,0 +1,9 @@
+//
+// Everything that produces no CSS on its own: variables, colors, placeholder selectors and mixins.
+//
+// Load it at the top of every file that needs any of them: @use "path/to/common/tools" as *;
+//
+@forward "variables";
+@forward "colors";
+@forward "placeholders";
+@forward "mixins";

@@ -114,7 +114,7 @@ function writeManifest() {
   const defaultManifest = {
     blockName: blockNameKebab,
     category: projectManifest.blocksCategory.slug,
-    title: '',
+    title: blockNamePascal,
     hasInnerBlocks: false,
     keywords: [],
     styles: [],
@@ -191,7 +191,7 @@ function writePublicFiles() {
 	const gutenbergStylesFile = blocksFolder + '/block-styles.scss';
 	let gutenbergStyles = fs.readFileSync(gutenbergStylesFile, 'utf8');
 	gutenbergStyles += '\r\n';
-	gutenbergStyles += '@import "' + blockNameKebab + '/public/' + blockNameKebab + '.scss";';
+	gutenbergStyles += '@use "' + blockNameKebab + '/public/' + blockNameKebab + '.scss";';
 	fs.writeFileSync(gutenbergStylesFile, replacePlaceholders(gutenbergStyles, blockNameKebab, blockNameCamel, blockNamePascal));
 	console.log('block-styles.scss updated...');
 }

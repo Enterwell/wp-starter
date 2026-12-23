@@ -1,4 +1,3 @@
-import React from 'react';
 import ReactHelper from '../../helpers/react-helper';
 import FrontPageView from '../../react/views/front-page/front-page-view';
 import FrontPageViewModel from '../../react/views/front-page/front-page-view-model';

@@ -1,5 +1,5 @@
 // Imports
-import {action, observable} from 'mobx';
+import {actionBound, observable} from 'mobx';
 import DateTimeHelper from '../../../helpers/date-time-helper';
 
 // Consts
@@ -10,8 +10,8 @@ const INTERVAL_IN_MS = 10;
  */
 class FrontPageViewModel {
   // Time spent
-  @observable timeSpent = 0;
-  @observable currentUTCTime = DateTimeHelper.toISOstring(new Date());
+  @observable accessor timeSpent = 0;
+  @observable accessor currentUTCTime = DateTimeHelper.toISOstring(new Date());
 
   /**
    * Creates the new instance.
@@ -24,7 +24,7 @@ class FrontPageViewModel {
   /**
    * On interval callback.
    */
-  @action.bound
+  @actionBound
   onInterval() {
     // Updates the time spent
     this.timeSpent += INTERVAL_IN_MS;

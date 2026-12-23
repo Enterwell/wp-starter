@@ -29,7 +29,7 @@ const Image = ({prefix, attributes, setAttributes, componentClassName, imageClas
 			{imageUrl &&
 			<img
 				className={clsx(styles.image, imageClassName)}
-				style={isCover ? {'object-fit': 'cover'} : {}}
+				style={isCover ? {objectFit: 'cover'} : {}}
 				src={imageUrl}
 				alt={imageAlt}
 			/>

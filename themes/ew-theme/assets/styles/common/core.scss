@@ -3,7 +3,7 @@
 // default project font (for html element), some body styles
 // etc.
 //
-@import "variables";
+@use "tools" as *;
 
 html {
   margin-top: $height-navbar;

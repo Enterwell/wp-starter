@@ -119,7 +119,7 @@ function writeFiles() {
 	const gutenbergStylesFile = formatsFolder + '/format-type-styles.scss';
 	let gutenbergStyles = fs.readFileSync(gutenbergStylesFile, 'utf8');
 	gutenbergStyles += '\r\n';
-	gutenbergStyles += '@import "' + formatNameKebab + '/' + formatNameKebab + '.scss";';
+	gutenbergStyles += '@use "' + formatNameKebab + '/' + formatNameKebab + '.scss";';
 	fs.writeFileSync(gutenbergStylesFile, replacePlaceholders(gutenbergStyles, formatNameKebab, formatNameCamel, formatNamePascal));
 	console.log('format-type-styles.scss updated...');
 }

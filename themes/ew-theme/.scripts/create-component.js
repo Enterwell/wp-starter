@@ -167,7 +167,7 @@ function writePublicFiles() {
 	const gutenbergStylesFile = componentsFolder + '/component-styles.scss';
 	let gutenbergStyles = fs.readFileSync(gutenbergStylesFile, 'utf8');
 	gutenbergStyles += '\r\n';
-	gutenbergStyles += '@import "' + componentNameKebab + '/public/' + componentNameKebab + '.scss";';
+	gutenbergStyles += '@use "' + componentNameKebab + '/public/' + componentNameKebab + '.scss";';
 	fs.writeFileSync(gutenbergStylesFile, replacePlaceholders(gutenbergStyles, componentNameKebab, componentNameCamel, componentNamePascal));
 	console.log('component-styles.scss updated...');
 }

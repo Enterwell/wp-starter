@@ -34,7 +34,7 @@ final class EntryFilesTwigExtension extends AbstractExtension
         ];
     }
 
-    public function renderWebpackScriptTags(string $entryName, array $attributes = [], string $packageName = null, string $entrypointName = '_default'): string
+    public function renderWebpackScriptTags(string $entryName, array $attributes = [], ?string $packageName = null, string $entrypointName = '_default'): string
     {
         if($packageName !== null) {
             throw new \InvalidArgumentException('packageName not implemented');
@@ -43,7 +43,7 @@ final class EntryFilesTwigExtension extends AbstractExtension
             ->renderWebpackScriptTags($entryName, $packageName, $entrypointName, $attributes);
     }
 
-    public function renderWebpackLinkTags(string $entryName, array $attributes = [], string $packageName = null, string $entrypointName = '_default'): string
+    public function renderWebpackLinkTags(string $entryName, array $attributes = [], ?string $packageName = null, string $entrypointName = '_default'): string
     {
         if($packageName !== null) {
             throw new \InvalidArgumentException('packageName not implemented');
