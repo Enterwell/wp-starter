@@ -25,6 +25,14 @@ else
   # Uploads are linked to the persistent storage, make sure the folder exists and is writable
   mkdir -p /home/uploads
   chown www-data:www-data /home/uploads || true
+
+  # SSH sessions don't get the container's environment variables, and WP-CLI needs them to reach the database
+  (umask 077; export -p > /etc/profile.d/container-env.sh)
+
+  # Redirect the azurewebsites.net address to the site's domain
+  if [ -n "$EW_SITE_DOMAIN" ]; then
+    envsubst '${EW_SITE_DOMAIN}' < /etc/nginx/snippets/domain-redirect.template > /etc/nginx/snippets/domain-redirect.conf
+  fi
 fi
 
 # Start supervisord

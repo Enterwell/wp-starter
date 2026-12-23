@@ -122,6 +122,17 @@ if ( WP_DEBUG ) {
 	);
 }
 
+// Domain of the site on Azure. When it isn't set, WordPress uses the address saved in the database.
+if ( getenv( 'EW_SITE_DOMAIN' ) ) {
+	define( 'WP_HOME', 'https://' . getenv( 'EW_SITE_DOMAIN' ) );
+	define( 'WP_SITEURL', 'https://' . getenv( 'EW_SITE_DOMAIN' ) );
+}
+
+// Azure Database for MySQL accepts only encrypted connections
+if ( filter_var( getenv( 'WP_DB_SSL' ), FILTER_VALIDATE_BOOLEAN ) ) {
+	define( 'MYSQL_CLIENT_FLAGS', MYSQLI_CLIENT_SSL );
+}
+
 /* That's all, stop editing! Happy publishing. */
 
 /** Absolute path to the WordPress directory. */

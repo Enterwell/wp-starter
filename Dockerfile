@@ -223,6 +223,7 @@ COPY --from=production-setup --chown="www-data:www-data" /build/wp-content/theme
 
 # Other configurations
 COPY .infra/config/php.prod.ini /usr/local/etc/php/conf.d/php.prod.ini
+COPY .infra/config/nginx.domain-redirect.conf /etc/nginx/snippets/domain-redirect.template
 COPY .infra/config/sshd_config /etc/ssh/
 COPY .infra/config/supervisord.prod.conf /etc/supervisor/conf.d/extra/supervisord.conf
 COPY .infra/config/redis.conf /etc/redis/redis.conf

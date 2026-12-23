@@ -22,3 +22,9 @@ plugins/ewplugin/test-*.xml
 node_modules
 themes/ew-theme/assets/dist/*
 themes/ew-theme/vendor
+
+# Terraform files with passwords or downloaded packages
+.infra/terraform/.terraform/
+.infra/terraform/tfplan
+*.tfstate
+*.tfstate.*

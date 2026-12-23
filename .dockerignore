@@ -14,6 +14,7 @@
 
 # Ignore some other files
 azure-pipelines.yml
+.infra/terraform
 changelog.md
 README.md
 .gitignore

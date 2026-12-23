@@ -59,6 +59,7 @@ replace_text "ew-plugin" "$pluginNameForFileNames" plugins/ewplugin/plugin.php
 replace_text "ewstarter" "$pluginNameForFileNames" plugins/ewplugin/main/class-di-container.php
 replace_text "wp-starter.ew.local" "$webAppServerDomain" \
     themes/ew-theme/theme-config.json themes/ew-theme/package.json Dockerfile
+replace_text "wp-starter" "$azureProjectName" azure-pipelines.yml
 
 # --- RENAMES ---
 echo "📂 Renaming plugin folders/files"
