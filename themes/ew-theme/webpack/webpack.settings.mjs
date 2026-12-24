@@ -1,7 +1,8 @@
-const themeConfig = require('../theme-config');
+import os from 'node:os';
+import path from 'node:path';
+import themeConfig from '../theme-config.json' with {type: 'json'};
 
-const path = require('path');
-var os = require('os');
+const currentDir = import.meta.dirname;
 
 /**
  * Gets the local IP address or 127.0.0.1
@@ -32,26 +33,25 @@ function getLocalIp() {
 }
 
 const PATHS = {
-  root: path.join(__dirname, '../'),
-  assets: path.join(__dirname, '../assets'),
-  styles: path.join(__dirname, '../assets/styles'),
-  fonts: path.join(__dirname, '../assets/styles/fonts'),
-  scripts: path.join(__dirname, '../assets/js'),
-  build: path.join(__dirname, '../assets/dist'),
-  gutenberg: path.join(__dirname, '../assets/gutenberg')
+  root: path.join(currentDir, '../'),
+  assets: path.join(currentDir, '../assets'),
+  styles: path.join(currentDir, '../assets/styles'),
+  fonts: path.join(currentDir, '../assets/styles/fonts'),
+  scripts: path.join(currentDir, '../assets/js'),
+  build: path.join(currentDir, '../assets/dist'),
+  gutenberg: path.join(currentDir, '../assets/gutenberg')
 };
 
 /**
  * Settings for webpack dev server.
  *
  * @link https://webpack.js.org/configuration/dev-server/
- * @type {{port: number, address: string}}
+ * @type {{port: number, host: string}}
  */
 const MY_IP = getLocalIp();
 const WebpackDevServerSettings = {
   port: themeConfig.webpackPort,
-  host: '0.0.0.0',
-  address: themeConfig.webAppServerAddress + ':' + themeConfig.webpackPort + '/',
+  host: '0.0.0.0'
 };
 
 /**
@@ -65,7 +65,7 @@ const WebAppServerSettings = {
   themeName: themeConfig.themeName
 };
 
-module.exports = {
+export {
   PATHS,
   WebpackDevServerSettings,
   WebAppServerSettings

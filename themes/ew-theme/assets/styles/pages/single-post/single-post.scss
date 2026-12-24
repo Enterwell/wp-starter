@@ -1,3 +1,5 @@
+@use "../../common/post-content" as *;
+
 .single-post {
   main > .c-container{
     max-width: 80rem;

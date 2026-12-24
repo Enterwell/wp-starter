@@ -33,7 +33,7 @@ class TagRenderer implements ResetInterface
         $this->reset();
     }
 
-    public function renderWebpackScriptTags(string $entryName, string $packageName = null, string $entrypointName = '_default', array $extraAttributes = []): string
+    public function renderWebpackScriptTags(string $entryName, ?string $packageName = null, string $entrypointName = '_default', array $extraAttributes = []): string
     {
         if($packageName !== null) {
             throw new \InvalidArgumentException('packageName not implemented');
@@ -62,7 +62,7 @@ class TagRenderer implements ResetInterface
         return implode('', $scriptTags);
     }
 
-    public function renderWebpackLinkTags(string $entryName, string $packageName = null, string $entrypointName = '_default', array $extraAttributes = []): string
+    public function renderWebpackLinkTags(string $entryName, ?string $packageName = null, string $entrypointName = '_default', array $extraAttributes = []): string
     {
         if($packageName !== null) {
             throw new \InvalidArgumentException('packageName not implemented');
@@ -105,7 +105,7 @@ class TagRenderer implements ResetInterface
         ];
     }
 
-    private function getAssetPath(string $assetPath, string $packageName = null): string
+    private function getAssetPath(string $assetPath, ?string $packageName = null): string
     {
         if($packageName !== null) {
             throw new \InvalidArgumentException('packageName not implemented');

@@ -1,25 +1,25 @@
-// Require Encore
-const Encore = require('@symfony/webpack-encore');
+import {globSync} from 'node:fs';
+// Import Encore
+import Encore from '@symfony/webpack-encore';
+// Import open plugin
+import {WebpackOpenBrowser} from 'webpack-open-browser';
 // Import settings
-const settings = require('./webpack.settings');
-// Include externals
-const externals = require('./webpack.externals');
-// Include open plugin
-const {WebpackOpenBrowser} = require('webpack-open-browser');
-
-const glob = require('glob');
+import * as settings from './webpack.settings.mjs';
+// Import externals
+import externals from './webpack.externals.mjs';
 
 // Environment setup
 if (!Encore.isRuntimeEnvironmentConfigured()) {
   Encore.configureRuntimeEnvironment(process.env.NODE_ENV || 'dev');
 }
 
-// Get production publicPath
-const prodPublicPath = `/wp-content/themes/${settings.WebAppServerSettings.themeName}/assets/dist`;
+// Public path of the built files.
+// In development Encore prefixes it with the dev server address (--public in the package.json "start" script).
+const publicPath = `/wp-content/themes/${settings.WebAppServerSettings.themeName}/assets/dist`;
 
 ////////////////////////////////////////////////////
 // Finds all scripts inside /js folder
-const scriptEntries = glob.sync('**/*.+(js|jsx)', {
+const scriptEntries = globSync('**/*.{js,jsx}', {
   'cwd': settings.PATHS.scripts
 });
 
@@ -33,7 +33,7 @@ scriptEntries.forEach((file) => {
 
 ////////////////////////////////////////////////////
 // Finds all gutenberg format type scripts
-const gutenbergFormatTypeScriptEntries = glob.sync('format-types/**/*.js', {
+const gutenbergFormatTypeScriptEntries = globSync('format-types/**/*.js', {
   'cwd': settings.PATHS.gutenberg
 });
 
@@ -50,7 +50,7 @@ gutenbergFormatTypeScripts.length && Encore.addEntry('gutenberg_admin_format_typ
 
 ////////////////////////////////////////////////////
 // Finds all gutenberg component scripts
-const gutenbergComponentScriptEntries = glob.sync('components/**/*.js', {
+const gutenbergComponentScriptEntries = globSync('components/**/*.js', {
   'cwd': settings.PATHS.gutenberg
 });
 
@@ -67,10 +67,10 @@ gutenbergComponentScripts.length && Encore.addEntry('gutenberg_admin_components'
 
 ////////////////////////////////////////////////////
 // Finds all public gutenberg block scripts
-const gutenbergBlockScriptEntries = glob.sync('blocks/**/*.js', {
+const gutenbergBlockScriptEntries = globSync('blocks/**/*.js', {
   'cwd': settings.PATHS.gutenberg,
-  'ignore': [
-    '**/admin/**/*.js',
+  'exclude': [
+    '**/admin/**',
   ]
 });
 
@@ -86,7 +86,7 @@ gutenbergBlockScriptEntries.forEach((file) => {
 Encore
   .setOutputPath(settings.PATHS.build)
 
-  .setPublicPath(prodPublicPath)
+  .setPublicPath(publicPath)
 
   .cleanupOutputBeforeBuild()
 
@@ -105,20 +105,29 @@ Encore
   .enableVersioning(Encore.isProduction())
 
   .configureBabel(config => {
-    config.plugins.push(['@babel/plugin-proposal-decorators', {'legacy': true}]);
-    config.plugins.push('react-hot-loader/babel');
-  })
-
-  .configureBabelPresetEnv((config) => {
-    config.useBuiltIns = 'usage';
-    config.corejs = 2;
+    config.plugins.push(['@babel/plugin-proposal-decorators', {'version': '2023-11'}]);
   })
 
   .addExternals(externals)
 
   .enableSassLoader()
 
-  .enableReactPreset()
+  // Keep "import styles from './file.module.scss?module'" working
+  .configureCssLoader((options) => {
+    if (options.modules) {
+      options.modules = {...options.modules, namedExport: false, exportLocalsConvention: 'as-is'};
+    }
+  })
+
+  // The WordPress JSX runtime has no development version
+  .enableReactPreset((options) => {
+    options.development = false;
+  })
+
+  // Encore doesn't minify CSS by default
+  .configureCssMinimizerPlugin((options, MinimizerPlugin) => {
+    options.minify = MinimizerPlugin.lightningCssMinify;
+  })
 
   .addPlugin(new WebpackOpenBrowser({
     url: settings.WebAppServerSettings.address
@@ -126,6 +135,9 @@ Encore
 
   .configureDevServerOptions(options => {
     options.allowedHosts = 'all';
+    // Replaces the Access-Control-Allow-Origin header set by Encore
+    options.allowedOrigins = 'all';
+    delete options.headers;
     options.host = `${settings.WebpackDevServerSettings.host}`;
     options.port = `${settings.WebpackDevServerSettings.port}`;
     options.liveReload = true;
@@ -149,12 +161,4 @@ Encore
   })
 ;
 
-const config = Encore.getWebpackConfig();
-
-// Manual override due to incompatibility of Webpack Encore with Webpack Dev server in latest version
-// TODO: check this later
-if (!Encore.isProduction()) {
-  config.output.publicPath = settings.WebpackDevServerSettings.address;
-}
-
-module.exports = config;
+export default await Encore.getWebpackConfig();

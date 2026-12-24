@@ -1,6 +1,6 @@
 // All styles common for all pages
 //
-@import "../../common/variables";
+@use "../../common/tools" as *;
 
 $footer-padding: 19rem;
 

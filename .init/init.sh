@@ -32,22 +32,34 @@ replace_text() {
     done
 }
 
+# --- SALTS ---
+# The keys and salts in the template are public, so every project needs its own
+echo "🔑 Generating new WordPress keys and salts"
+for key in AUTH_KEY SECURE_AUTH_KEY LOGGED_IN_KEY NONCE_KEY AUTH_SALT SECURE_AUTH_SALT LOGGED_IN_SALT NONCE_SALT; do
+    salt="$(openssl rand -hex 32)"
+    sed -i'' -e "s|^define( '$key', .*|define( '$key', '$salt' );|" "$PROJECT_ROOT/.infra/config/wp-config.php"
+done
+
 # --- REPLACEMENTS ---
 replace_text "EwStarter" "$namespace" plugins/ewplugin themes/ew-theme
 replace_text "EWPlugin" "$namespace" plugins/ewplugin
 replace_text "_ew_plugin" "_${pluginNameForFunctions}" plugins/ewplugin
 replace_text "wp-ew" "$baseRoute" plugins/ewplugin themes/ew-theme
 replace_text "ew-theme" "$themeNameForFileNames" \
-    .gitignore azure-pipelines.yml themes/ew-theme/theme-config.json \
+    .gitignore .gitattributes azure-pipelines.yml themes/ew-theme/theme-config.json \
+    themes/ew-theme/constants.php \
     .dockerignore .infra/config/supervisord.dev.conf \
-    .infra/docker-entrypoint.sh Dockerfile
+    .infra/docker-entrypoint.sh Dockerfile \
+    .devcontainer/devcontainer.json.example
 replace_text "ewplugin" "$pluginNameForFileNames" \
-    azure-pipelines.yml .gitignore .dockerignore \
-    .infra/docker-entrypoint.sh Dockerfile
-replace_text "ew-plugin" "$pluginNameForFileNames" plugins/ewplugin/main/class-plugin.php
-replace_text "ewstarter" "$pluginNameForFileNames" plugins/htz-plugin/main/class-di-container.php
+    azure-pipelines.yml .gitignore .gitattributes .dockerignore \
+    .infra/docker-entrypoint.sh Dockerfile \
+    .devcontainer/devcontainer.json.example
+replace_text "ew-plugin" "$pluginNameForFileNames" plugins/ewplugin/plugin.php
+replace_text "ewstarter" "$pluginNameForFileNames" plugins/ewplugin/main/class-di-container.php
 replace_text "wp-starter.ew.local" "$webAppServerDomain" \
     themes/ew-theme/theme-config.json themes/ew-theme/package.json Dockerfile
+replace_text "wp-starter" "$azureProjectName" azure-pipelines.yml
 
 # --- RENAMES ---
 echo "📂 Renaming plugin folders/files"

@@ -27,7 +27,7 @@ class BlockRegistrationHelper {
    * @param editComponent Block 'edit' function
    * @param manifest Block manifest
    * @param customOptions Additional options object
-   * @returns {{blockName: *, title: *, description: *, category: *, keywords: *, supports: *, parent: *, styles: *, example: *, icon: (* | string), save: *, edit: *}}
+   * @returns {{apiVersion: number, blockName: *, title: *, description: *, category: *, keywords: *, supports: *, parent: *, styles: *, example: *, icon: (* | string), save: *, edit: *}}
    */
   static getBlockOptions(editComponent, manifest, customOptions = {}) {
     const {
@@ -42,10 +42,12 @@ class BlockRegistrationHelper {
       innerBlocksElement = 'div',
       styles,
       icon,
-      example
+      example,
+      template
     } = manifest;
 
     return {
+      apiVersion: 3,
       blockName,
       title,
       description,
@@ -55,6 +57,7 @@ class BlockRegistrationHelper {
       parent,
       styles,
       example,
+      ...(template && {template}),
       icon: icon || 'block-default',
       save: (hasInnerBlocks
         ? () => {

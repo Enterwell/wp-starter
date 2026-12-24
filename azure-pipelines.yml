@@ -1,34 +1,131 @@
-# Build and deploy pipeline
+# Builds the image, creates or updates the Azure resources with Terraform (.infra/terraform) and deploys the site.
 # https://aka.ms/yaml
+#
+#   main              -> production
+#   any other branch  -> staging
+#
+# How to set it up: "Deploy to Azure" in the README.
 
 trigger:
-  - stage
-  - main
+  batch: true
+  branches:
+    include:
+      - stage
+      - main
+
+pr: none
+
+parameters:
+  - name: mysqlClientIps
+    displayName: 'Public IPs that may connect to MySQL, separated by commas (none = closed)'
+    type: string
+    default: 'none'
+
+variables:
+  # Name of the image and of everything created in Azure
+  projectName: 'wp-starter'
+  # Azure Resource Manager service connection
+  azureServiceConnection: 'wp-starter-service-connection'
+  # Azure DevOps environment with the people who approve changes in Azure
+  approvalEnvironment: 'wp-starter-infra'
+  # Never lower it: Terraform can't read a state saved by a newer version
+  terraformVersion: '1.17.3'
+  ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}:
+    targetEnvironment: production
+  ${{ else }}:
+    targetEnvironment: staging
 
 pool:
   vmImage: ubuntu-latest
 
-steps:
-  - checkout: self
-    displayName: 'Checkout source code'
+stages:
+  - stage: Build
+    displayName: 'Build image'
+    dependsOn: []
+    jobs:
+      - job: Build
+        steps:
+          - checkout: self
+            displayName: 'Checkout source code'
 
-  - script: |
-      echo $(containerRegistryPassword) | docker login $(containerRegistryServer) --username $(containerRegistryUsername) --password-stdin
-    displayName: 'Azure Container Registry login'
+          - task: AzureCLI@2
+            displayName: 'Container registry login'
+            inputs:
+              azureSubscription: ${{ variables.azureServiceConnection }}
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: az acr login --name "$CONTAINERREGISTRYNAME"
 
-  - task: Docker@2
-    displayName: 'Build Docker image'
-    inputs:
-      command: 'build'
-      repository: '$(containerRegistryServer)/$(imageName)'
-      arguments: '--target $(target)'
-      tags: |
-        latest
+          - script: |
+              set -eu
+              image="$CONTAINERREGISTRYNAME.azurecr.io/$PROJECTNAME:$TARGETENVIRONMENT"
+              docker build --target "$TARGETENVIRONMENT" --tag "$image" --tag "$image-$BUILD_BUILDID" .
+              docker push "$image"
+              docker push "$image-$BUILD_BUILDID"
+            displayName: 'Build and push image'
 
-  - task: Docker@2
-    displayName: 'Push Docker image'
-    inputs:
-      command: 'push'
-      repository: '$(containerRegistryServer)/$(imageName)'
-      tags: |
-        latest
+  - stage: Plan
+    displayName: 'Terraform plan'
+    dependsOn: []
+    jobs:
+      - job: Plan
+        steps:
+          - checkout: self
+            displayName: 'Checkout source code'
+
+          - task: AzureCLI@2
+            name: terraform
+            displayName: 'Terraform plan'
+            inputs:
+              azureSubscription: ${{ variables.azureServiceConnection }}
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: bash .infra/terraform/pipeline.sh plan
+            env:
+              MYSQL_CLIENT_IPS: ${{ parameters.mysqlClientIps }}
+
+  # Runs only when there is something to change, after someone approves it
+  - stage: Apply
+    displayName: 'Terraform apply'
+    dependsOn: Plan
+    condition: and(succeeded(), eq(dependencies.Plan.outputs['Plan.terraform.hasChanges'], 'true'))
+    jobs:
+      - deployment: Apply
+        environment: ${{ variables.approvalEnvironment }}
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  displayName: 'Checkout source code'
+
+                - task: AzureCLI@2
+                  displayName: 'Terraform apply'
+                  inputs:
+                    azureSubscription: ${{ variables.azureServiceConnection }}
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: bash .infra/terraform/pipeline.sh apply
+                  env:
+                    MYSQL_CLIENT_IPS: ${{ parameters.mysqlClientIps }}
+
+  - stage: Deploy
+    displayName: 'Deploy'
+    dependsOn:
+      - Build
+      - Plan
+      - Apply
+    condition: and(in(dependencies.Build.result, 'Succeeded', 'SucceededWithIssues'), in(dependencies.Plan.result, 'Succeeded', 'SucceededWithIssues'), in(dependencies.Apply.result, 'Succeeded', 'SucceededWithIssues', 'Skipped'))
+    jobs:
+      - job: Deploy
+        steps:
+          - checkout: self
+            displayName: 'Checkout source code'
+
+          - task: AzureCLI@2
+            displayName: 'Deploy image to the Web App'
+            inputs:
+              azureSubscription: ${{ variables.azureServiceConnection }}
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: bash .infra/terraform/pipeline.sh deploy

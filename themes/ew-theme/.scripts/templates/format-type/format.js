@@ -17,7 +17,7 @@ const FORMATPASCALFormatButton = ({isActive, onChange, value}) => {
 	return (
 		<RichTextToolbarButton
 			icon='editor-textcolor'
-			title=''
+			title='FORMATPASCAL'
 			isActive={isActive}
 			onClick={() => {
 				onChange(
@@ -30,7 +30,7 @@ const FORMATPASCALFormatButton = ({isActive, onChange, value}) => {
 
 // Register FORMATCAMEL format
 registerFormatType(FORMATCAMELFormatName, {
-	title: '',
+	title: 'FORMATPASCAL',
 	tagName: 'span',
 	className: 'gf-FORMATKEBAB',
 	edit: FORMATPASCALFormatButton

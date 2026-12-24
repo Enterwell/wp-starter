@@ -46,8 +46,10 @@ class User_Applications_Controller extends APlugin_Controller {
 			$this->get_namespace(),
 			"/" . $this->route,
 			[
-				'methods'  => 'POST',
-				'callback' => [ $this, 'create_user_application' ],
+				'methods'             => 'POST',
+				'callback'            => [ $this, 'create_user_application' ],
+				// Public endpoint (form submission), no authentication required.
+				'permission_callback' => '__return_true',
 			]
 		);
 	}

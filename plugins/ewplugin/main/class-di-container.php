@@ -18,7 +18,6 @@ use EwStarter\Services\Files_Service;
 use EwStarter\Services\Interfaces\Files_Service_Interface;
 use EwStarter\Services\Interfaces\User_Applications_Service_Interface;
 use EwStarter\Services\User_Applications_Service;
-use EwStarter\Tests\Helpers\Test_Entity_Helper;
 use Exception;
 use function DI\autowire;
 use function DI\create;
@@ -106,9 +105,6 @@ class DI_Container {
 
 			// Controllers
 			User_Applications_Controller::class           => autowire( User_Applications_Controller::class ),
-
-			// Other
-			Test_Entity_Helper::class                  => autowire( Test_Entity_Helper::class )
 		];
 	}
 }

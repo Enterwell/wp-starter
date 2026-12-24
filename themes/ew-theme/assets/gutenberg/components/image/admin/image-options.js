@@ -20,9 +20,10 @@ const ImageOptions = ({prefix, attributes, setAttributes}) => {
 		<>
 			{imageUrl &&
 			<Button
-				isSecondary
-				isSmall
+				variant='secondary'
+				size='small'
 				isDestructive
+				label='Remove image'
 				className={styles.optionsRemoveImageButton}
 				onClick={() => setAttributes({imageUrl: undefined})}
 				icon='trash'
